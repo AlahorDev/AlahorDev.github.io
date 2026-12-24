@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treta de Palito</title>
+<link rel="stylesheet" href="style.css?v=21b8ee40">
+</head>
+<body>
+<main id="palco">
+  <canvas id="tela" aria-label="Arena do jogo"></canvas>
+  <section id="entrada">
+    <h1>Treta de Palito</h1>
+    <button id="entrar">Entrar</button>
+    <p>Clique ou aperte qualquer tecla</p>
+  </section>
+  <section id="menu" hidden>
+    <h1>Treta de Palito</h1>
+    <p id="aviso">Quem fizer 5 pontos primeiro leva.</p>
+    <div class="botoes">
+      <button data-modo="bot">Contra o bot</button>
+      <button data-modo="dois">2 jogadores</button>
+      <button data-modo="bagunca">Contra 3 bots</button>
+    </div>
+    <div class="controles">
+      <div><h2>Jogador 1</h2>
+        <p><kbd>A</kbd> <kbd>D</kbd> andar, <kbd>W</kbd> pular, <kbd>S</kbd> defender</p>
+        <p><kbd>F</kbd> bater ou atirar, <kbd>G</kbd> arremessar a arma</p>
+        <p><kbd>E</kbd> segurar, <kbd>Q</kbd> rasteira, <kbd>T</kbd> ou <kbd>1</kbd>–<kbd>9</kbd> zoeira</p>
+        <p>Contra bots: mouse mira e atira, clique direito defende, <kbd>F</kbd> arremessa.</p></div>
+      <div><h2>Jogador 2</h2>
+        <p><kbd>←</kbd> <kbd>→</kbd> andar, <kbd>↑</kbd> pular, <kbd>↓</kbd> defender</p>
+        <p><kbd>K</kbd> bater ou atirar, <kbd>L</kbd> arremessar a arma</p>
+        <p><kbd>J</kbd> segurar, <kbd>I</kbd> rasteira, <kbd>O</kbd> zoeira</p>
+        <p>Com 2 jogadores, a mira busca quem está na sua frente.</p></div>
+    </div>
+    <p class="rodape">Zoeiras do Jogador 1: <kbd>1</kbd> dancinha, <kbd>2</kbd> nananana, <kbd>3</kbd> apontar e rir, <kbd>4</kbd> rebolar, <kbd>5</kbd> fingir que dormiu, <kbd>6</kbd> flexão, <kbd>7</kbd> beijinho, <kbd>8</kbd> língua, <kbd>9</kbd> galinha.</p>
+    <p class="rodape"><kbd>P</kbd> pausa, <kbd>M</kbd> liga e desliga o som (<span id="estadoSom">ligado</span>), <kbd>H</kbd> mostra ou esconde as teclas na tela. Defenda na hora exata para devolver o golpe. Bata no ar para dar voadora.</p>
+  </section>
+  <section id="pausa" hidden>
+    <h2>Pausado</h2>
+    <div class="botoes"><button id="continuar">Continuar</button><button id="sair">Voltar ao menu</button></div>
+  </section>
+</main>
+<script src="jogo.js?v=21b8ee40"></script>
+</body>
+</html>
