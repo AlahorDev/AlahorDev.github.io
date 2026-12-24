@@ -205,24 +205,44 @@
       cp.stroke();
     }
 
-    // Fio de cada projeto: do conector até entrar no cabo, seguindo o desenho do CSS
-    saidas = [...document.querySelectorAll(".projeto")].map((li) => {
-      const g = li.querySelector(".galho").getBoundingClientRect();
-      const x = g.left + 0.75;
-      const y = g.bottom + rolagem - 0.75;
-      const alto = g.top + rolagem - 46; // o fio acompanha o cabo e some aos poucos
-      const r = 32;
-      const pts = [[g.right - 1, y], [x + r, y]];
+    // Caminho da luz: do projeto até a categoria, e da categoria até entrar no cabo.
+    // Segue o desenho do CSS. Categoria vazia solta a própria luz.
+    const curvaDe = (g) => {
+      const r = g.getBoundingClientRect();
+      const raio = parseFloat(getComputedStyle(g, "::before").borderBottomLeftRadius);
+      const x = r.left + 0.75;
+      const y = r.bottom + rolagem - 0.75;
+      const pts = [[r.right - 1, y], [x + raio, y]];
       for (let j = 1; j <= 10; j++) {
         const a = (j / 10) * (Math.PI / 2);
-        pts.push([x + r - Math.sin(a) * r, y - r + Math.cos(a) * r]);
+        pts.push([x + raio - Math.sin(a) * raio, y - raio + Math.cos(a) * raio]);
       }
-      pts.push([x, alto]);
+      return { pts, x, y, topo: r.top + rolagem };
+    };
+    const origens = [...document.querySelectorAll(".grupo")].flatMap((grupo) => {
+      const itens = [...grupo.querySelectorAll(".projeto")].filter((li) => li.getClientRects().length); // só os que estão à mostra
+      return (itens.length ? itens : [grupo.querySelector(".rotulo")]).map((el) => ({ el, raiz: grupo.querySelector(".raiz") }));
+    });
+    saidas = origens.map(({ el, raiz }) => {
+      const daRaiz = curvaDe(raiz);
+      const alto = daRaiz.topo - 46; // o fio acompanha o cabo e some aos poucos
+      const galho = el.querySelector(".galho");
+      const cantos = galho === raiz ? [] : curvaDe(galho).pts;
+      const iRaiz = cantos.length;
+      cantos.push(...daRaiz.pts, [daRaiz.x, alto]);
+      // Trechos longos viram pedaços curtos, para acender só perto da luz
+      const fio = [{ x: cantos[0][0], y: cantos[0][1], s: 0 }];
       let soma = 0;
-      const fio = pts.map(([px, py], i) => {
-        if (i) soma += Math.hypot(px - pts[i - 1][0], py - pts[i - 1][1]);
-        return { x: px, y: py, s: soma };
-      });
+      let sRaiz = 0;
+      for (let i = 1; i < cantos.length; i++) {
+        const [ax, ay] = cantos[i - 1];
+        const [bx, by] = cantos[i];
+        const tam = Math.hypot(bx - ax, by - ay);
+        const n = Math.max(1, Math.ceil(tam / 14));
+        for (let k = 1; k <= n; k++) fio.push({ x: ax + ((bx - ax) * k) / n, y: ay + ((by - ay) * k) / n, s: soma + (tam * k) / n });
+        soma += tam;
+        if (i === iRaiz) sRaiz = soma;
+      }
       // Ponto do cabo, na beirada esquerda, na altura em que o fio encosta
       let entrada = 0;
       for (let i = 1; i < rota.length; i++) {
@@ -233,8 +253,8 @@
           break;
         }
       }
-      const c = getComputedStyle(li).getPropertyValue("--cor").trim() === "#74cdf4" ? AZUL : LARANJA;
-      return { fio, soma, entrada, cor: c, total: soma + comprimento - entrada };
+      const c = getComputedStyle(galho).getPropertyValue("--cor").trim() === "#74cdf4" ? AZUL : LARANJA;
+      return { fio, soma, sRaiz, alto, entrada, cor: c, total: soma + comprimento - entrada };
     }).filter((p) => p.entrada > 0);
 
     if (!poeira.length) {
@@ -318,24 +338,34 @@
         const tamanho = 14 + 40 * falta ** 1.6;
         const forca = Math.min(1, falta * 6) * (0.45 + 0.55 * pisca);
 
-        // O fio fica aceso enquanto a luz passa e apaga aos poucos
-        const aceso = Math.max(0, 1 - Math.max(0, d - p.soma) / 160);
-        if (aceso && p.fio[0].y > cima && p.fio[0].y - 100 < baixo) {
-          const topo = p.fio[p.fio.length - 1].y;
-          const some = ctx.createLinearGradient(0, topo, 0, topo + 58);
-          some.addColorStop(0, cor(p.cor, 0));
-          some.addColorStop(1, cor(p.cor, 1));
-          ctx.beginPath();
+        // O fio acende em volta da luz e apaga aos poucos depois que ela passa
+        if (d - p.soma < 200) {
           ctx.lineCap = "butt";
-          ctx.moveTo(p.fio[0].x - 10, p.fio[0].y); // começa na borda da bolinha
-          for (const q of p.fio.slice(1)) ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = some;
-          ctx.globalAlpha = 0.22 * aceso;
-          ctx.lineWidth = 7;
-          ctx.stroke();
-          ctx.globalAlpha = 0.9 * aceso;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
+          ctx.strokeStyle = cor(p.cor, 1);
+          for (let k = 1; k < p.fio.length; k++) {
+            const a = p.fio[k - 1];
+            const b = p.fio[k];
+            if (b.s <= 10 || a.y < cima || b.y > baixo) continue; // começa na borda da bolinha
+            const longe = d - b.s;
+            const aceso = Math.min(1, (b.y - p.alto) / 58) * (longe < 0 ? 1 + longe / 70 : 1 - longe / 200);
+            if (aceso <= 0) continue;
+            ctx.beginPath();
+            ctx.moveTo(a.s < 10 ? p.fio[0].x - 10 : a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.globalAlpha = 0.22 * aceso;
+            ctx.lineWidth = 7;
+            ctx.stroke();
+            ctx.globalAlpha = 0.9 * aceso;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+        }
+
+        // A bolinha da categoria pisca quando a luz chega nela
+        if (p.sRaiz) {
+          const perto = 1 - Math.abs(d - p.sRaiz) / 90;
+          const { x, y } = p.fio.find((q) => q.s >= p.sRaiz - 0.01);
+          if (perto > 0 && y > cima && y < baixo) brilho(p.cor, x, y, 90, perto);
         }
 
         for (let j = 13; j >= 0; j--) {
@@ -478,9 +508,19 @@
 
   // A página cresce quando os projetos e as imagens chegam: o cabo acompanha
   let espera = 0;
+  let ultima = 0;
   const refazer = () => {
     clearTimeout(espera);
+    // Ao abrir ou fechar um projeto, refaz antes de a tela ser pintada, sem o cabo piscar fora do lugar
+    if (performance.now() - ultima > 250) {
+      ultima = performance.now();
+      montar();
+      desenhar(ultima / 1000, 0);
+      ligar();
+      return;
+    }
     espera = setTimeout(() => {
+      ultima = performance.now();
       montar();
       ligar();
     }, 60);

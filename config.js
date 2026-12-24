@@ -19,15 +19,24 @@ window.SITE = {
     mensagem: "Olha que legal esse site do Alahor Lab: programas grátis para Windows, com o código aberto para quem quiser aprender.",
   },
 
+  // Categorias da lista. Um projeto novo entra em "Programas" sozinho.
+  // Para ele aparecer em "Jogos", ponha o tópico "jogo" no GitHub ou o nome do repositório aqui embaixo.
+  categorias: ["Programas", "Jogos"],
+  jogos: ["Treta-de-Palito"],
+
+  // Projetos que rodam aqui no site e não têm repositório: "jogar" é a pasta deles.
+  locais: [{ name: "Treta-de-Palito", jogar: "treta/" }],
+
   // Logo de cada projeto: nome do repositório e arquivo da imagem (opcional)
   logos: {
     "Peregrino-DNS": "logos/Peregrino-DNS.png",
     "DigoPLAY": "logos/DigoPLAY.png",
     "LeveRAM": "logos/LeveRAM.png",
+    "Treta-de-Palito": "logos/Treta-de-Palito.png",
   },
 
   // Projetos com vitrine grande. Os outros aparecem na lista simples.
-  // cena: "ceu" (falcão voando) "som" (logo com barras de música) ou "pena" (logo flutuando sobre a memória)
+  // cena: "ceu" (falcão voando) "som" (logo com barras de música), "pena" (logo flutuando sobre a memória) ou "foto" (a imagem em "foto")
   vitrine: {
     "Peregrino-DNS": {
       titulo: "Peregrino DNS",
@@ -69,6 +78,20 @@ window.SITE = {
       ],
       feitoCom: "C#",
       requisito: "Windows 10 ou 11",
+    },
+    "Treta-de-Palito": {
+      titulo: "Treta de Palito",
+      cena: "foto",
+      foto: "imagens/treta-de-palito.jpg",
+      resumo: "Briga de bonecos de palito molengas, direto no navegador.",
+      faz: [
+        "Luta contra até 3 bots ou com um amigo no mesmo teclado",
+        "Tem espada, marreta, bazuca e arma de portal",
+        "Seis arenas, com lava, espinhos e laser",
+        "Nove provocações para zoar quem perdeu",
+      ],
+      feitoCom: "JavaScript",
+      requisito: "Computador com teclado",
     },
   },
 

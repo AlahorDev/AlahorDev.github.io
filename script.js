@@ -44,10 +44,16 @@ function linkDeVideo(id, classe, texto) {
   return a;
 }
 
-function montarCena(tipo, logo) {
+function montarCena(tipo, logo, foto) {
   const cena = criar("div", `cena ${tipo}`);
   cena.setAttribute("aria-hidden", "true");
-  if (tipo === "ceu") {
+  if (tipo === "foto") {
+    const img = criar("img");
+    img.src = foto;
+    img.alt = "";
+    img.loading = "lazy";
+    cena.append(img);
+  } else if (tipo === "ceu") {
     cena.append(criar("span", "falcao"));
   } else if (tipo === "pena") {
     const pena = criar("img");
@@ -80,6 +86,32 @@ function montarCena(tipo, logo) {
   return cena;
 }
 
+let aberto = ""; // só um projeto fica aberto por vez, para a página não ficar comprida
+const recolhidas = new Set(); // categorias fechadas
+
+function botaoDeAbrir(texto) {
+  const b = criar("button", "abrir", texto);
+  b.type = "button";
+  b.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  return b;
+}
+
+function pintarProjeto(li, abrir) {
+  li.classList.toggle("fechado", !abrir);
+  li.querySelector(".abrir").setAttribute("aria-expanded", String(abrir));
+}
+
+function alternarProjeto(li, abrir) {
+  const antes = li.getBoundingClientRect().top;
+  const outro = aberto && aberto !== li.id && $(aberto);
+  if (outro) pintarProjeto(outro, false);
+  pintarProjeto(li, abrir);
+  aberto = abrir ? li.id : "";
+  // Se o que fechou estava acima, mantém o projeto clicado no mesmo lugar da tela
+  scrollBy({ top: li.getBoundingClientRect().top - antes, behavior: "instant" });
+  acompanhar();
+}
+
 function montar(p, posicao) {
   const v = site.vitrine[p.name];
   const li = criar("li", v ? "projeto vitrine" : "projeto");
@@ -93,8 +125,15 @@ function montar(p, posicao) {
     logo.alt = ""; // o nome do projeto já vem ao lado
     logo.width = logo.height = 56;
     nome.append(logo);
+  } else {
+    const inicial = criar("span", "inicial", p.name.charAt(0).toUpperCase());
+    inicial.setAttribute("aria-hidden", "true");
+    nome.append(inicial);
   }
-  nome.append(criar("h3", "", v?.titulo || p.name));
+  const titulo = criar("h4");
+  const abrir = botaoDeAbrir(v?.titulo || p.name);
+  titulo.append(abrir);
+  nome.append(titulo);
   info.append(nome);
   info.append(criar("p", "descricao", maiuscula(v?.resumo || p.description || "Veja os detalhes na página do projeto.")));
 
@@ -131,7 +170,8 @@ function montar(p, posicao) {
     baixar.textContent = "Baixar para Windows";
     baixar.href = `${p.html_url}/releases/latest`;
   }
-  acoes.append(baixar, botao("Ver código", p.html_url, p.name, true));
+  if (p.jogar) acoes.append(botao("Jogar agora", p.jogar, v?.titulo || p.name));
+  else acoes.append(baixar, botao("Ver código", p.html_url, p.name, true));
   if (/^https?:\/\//i.test(p.homepage || "")) acoes.append(botao("Abrir site", p.homepage, p.name, true));
 
   li.addEventListener("pointermove", (e) => {
@@ -142,33 +182,108 @@ function montar(p, posicao) {
 
   const galho = criar("span", "galho");
   galho.setAttribute("aria-hidden", "true");
+  const tronco = criar("span", "tronco"); // o fio que desce da categoria
+  tronco.setAttribute("aria-hidden", "true");
   if (v) {
     if (v.video) acoes.append(linkDeVideo(v.video, "botao leve", "Assistir ao vídeo"));
     info.append(acoes);
-    li.append(galho, info, montarCena(v.cena, site.logos[p.name]));
+    li.append(tronco, galho, info, montarCena(v.cena, site.logos[p.name], v.foto));
   } else {
-    li.append(galho, info, acoes);
+    li.append(tronco, galho, info, acoes);
   }
+  li.id = p.name; // permite mandar um link direto, como #LeveRAM
+  pintarProjeto(li, aberto === p.name);
+  abrir.addEventListener("click", (e) => {
+    e.stopPropagation();
+    alternarProjeto(li, li.classList.contains("fechado"));
+  });
+  // Fechado, a linha inteira serve de botão
+  li.addEventListener("click", () => { if (li.classList.contains("fechado")) alternarProjeto(li, true); });
   return li;
 }
 
 const normalizar = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function categoriaDe(p) {
+  const jogo = site.jogos.includes(p.name) || (p.topics || []).some((t) => /^(jogos?|games?)$/.test(t));
+  return jogo ? "Jogos" : "Programas";
+}
+
+// Uma categoria com os projetos dela, ligados por um fio só
+function montarGrupo(nome, i, doGrupo) {
+  const grupo = criar("section", "grupo");
+  grupo.style.setProperty("--cor-grupo", CORES[i % CORES.length]);
+  const titulo = criar("h3", "", doGrupo.length ? "" : nome);
+  titulo.id = `categoria-${i}`;
+  grupo.setAttribute("aria-labelledby", titulo.id);
+  const cabeca = criar("div", "rotulo");
+  const raiz = criar("span", "galho raiz");
+  raiz.setAttribute("aria-hidden", "true");
+  cabeca.append(raiz, titulo);
+  grupo.append(cabeca);
+  if (doGrupo.length) {
+    const lista = criar("ul", "lista");
+    lista.append(...doGrupo.map((p) => montar(p, projetos.indexOf(p))));
+    lista.id = `lista-${i}`;
+    const abrir = botaoDeAbrir(nome);
+    abrir.insertBefore(criar("span", "quantos", String(doGrupo.length)), abrir.lastChild);
+    abrir.setAttribute("aria-controls", lista.id);
+    const aplicar = () => {
+      lista.hidden = recolhidas.has(nome);
+      abrir.setAttribute("aria-expanded", String(!lista.hidden));
+    };
+    abrir.addEventListener("click", () => {
+      if (!recolhidas.delete(nome)) recolhidas.add(nome);
+      aplicar();
+    });
+    aplicar();
+    titulo.append(abrir);
+    grupo.append(lista);
+  } else {
+    const a = criar("a", "", "Acompanhe o canal");
+    a.href = site.youtube;
+    const aviso = criar("p", "vazio");
+    aviso.append(`Ainda não tem ${nome.toLowerCase()} por aqui. `, a, " para ver os próximos lançamentos.");
+    grupo.append(aviso);
+  }
+  return grupo;
+}
 
 function mostrar() {
   const termo = normalizar($("busca").value.trim());
   const achados = projetos.filter((p) =>
     normalizar([p.name, p.description, p.language, ...(p.topics || [])].filter(Boolean).join(" ")).includes(termo));
   document.querySelector(".busca").hidden = projetos.length < 5; // busca só ajuda em lista grande
-  $("lista").replaceChildren(...achados.map(montar));
+  $("lista").replaceChildren(...site.categorias
+    .map((nome, i) => [nome, i, achados.filter((p) => categoriaDe(p) === nome)])
+    .filter(([, , doGrupo]) => doGrupo.length || (!termo && projetos.length)) // na busca, só as que têm resultado
+    .map((g) => montarGrupo(...g)));
   if (!projetos.length) $("estado").textContent = "Ainda não há projetos públicos por aqui.";
   else if (!achados.length) $("estado").textContent = "Nenhum projeto encontrado. Tente outra palavra.";
   else $("estado").textContent = `${achados.length} ${achados.length === 1 ? "projeto" : "projetos"}`;
+  $("estado").classList.toggle("so-leitor", achados.length > 0); // a categoria já mostra a quantidade
   acompanhar();
 }
 
+// Tudo começa fechado, para caber na tela. Um link como #LeveRAM já abre o projeto dele.
+function abrirIniciais() {
+  mostrar();
+  irParaOLink();
+}
+
+function irParaOLink() {
+  const nome = decodeURIComponent(location.hash.slice(1));
+  const li = projetos.some((p) => p.name === nome) && $(nome);
+  if (!li) return;
+  if (li.closest("ul").hidden) li.closest(".grupo").querySelector("h3 .abrir").click();
+  alternarProjeto(li, true);
+  li.scrollIntoView();
+}
+
+
 // Acende o conector de cada projeto quando a rolagem chega nele.
 function acompanhar() {
-  for (const li of $("lista").children) {
+  for (const li of $("lista").querySelectorAll(".rotulo, .projeto")) {
     li.classList.toggle("aceso", li.getBoundingClientRect().top + 48 < innerHeight * 0.6);
   }
 }
@@ -298,24 +413,25 @@ async function iniciar() {
   };
   addEventListener("scroll", aoRolar, { passive: true });
   addEventListener("resize", aoRolar);
+  addEventListener("hashchange", irParaOLink);
 
   if (!site.github) {
     $("previa").hidden = false;
     projetos = EXEMPLOS;
-    return mostrar();
+    return abrirIniciais();
   }
   try {
     const { avatar, repos } = await buscarNoGitHub();
     $("avatar").src = avatar;
     $("avatar").hidden = false;
-    projetos = organizar(repos);
-    mostrar();
+    projetos = [...organizar(repos), ...site.locais];
+    abrirIniciais();
   } catch {
     // Sem resposta do GitHub: mostra as vitrines, que já estão no config.js
-    projetos = Object.keys(site.vitrine).map((name) => ({
+    projetos = Object.keys(site.vitrine).filter((name) => !site.locais.some((p) => p.name === name)).map((name) => ({
       name, html_url: `${links.github}/${name}`, default_branch: "main", reserva: true,
-    }));
-    mostrar();
+    })).concat(site.locais);
+    abrirIniciais();
     const a = criar("a", "", "Veja todos no GitHub.");
     a.href = links.github;
     $("estado").replaceChildren("Não deu para carregar a lista completa agora. ", a);
