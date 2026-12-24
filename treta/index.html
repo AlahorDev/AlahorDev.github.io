@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Treta de Palito</title>
-<link rel="stylesheet" href="style.css?v=21b8ee40">
+<link rel="stylesheet" href="style.css?v=53c62107">
 </head>
 <body>
 <main id="palco">
@@ -22,6 +22,10 @@
       <button data-modo="dois">2 jogadores</button>
       <button data-modo="bagunca">Contra 3 bots</button>
     </div>
+    <div class="botoes">
+      <button class="amigo" id="convidar">Convide seu amigo para jogar online</button>
+      <button class="leve" id="tenhoCodigo">Tenho um código</button>
+    </div>
     <div class="controles">
       <div><h2>Jogador 1</h2>
         <p><kbd>A</kbd> <kbd>D</kbd> andar, <kbd>W</kbd> pular, <kbd>S</kbd> defender</p>
@@ -37,11 +41,27 @@
     <p class="rodape">Zoeiras do Jogador 1: <kbd>1</kbd> dancinha, <kbd>2</kbd> nananana, <kbd>3</kbd> apontar e rir, <kbd>4</kbd> rebolar, <kbd>5</kbd> fingir que dormiu, <kbd>6</kbd> flexão, <kbd>7</kbd> beijinho, <kbd>8</kbd> língua, <kbd>9</kbd> galinha.</p>
     <p class="rodape"><kbd>P</kbd> pausa, <kbd>M</kbd> liga e desliga o som (<span id="estadoSom">ligado</span>), <kbd>H</kbd> mostra ou esconde as teclas na tela. Defenda na hora exata para devolver o golpe. Bata no ar para dar voadora.</p>
   </section>
+  <section id="sala" hidden>
+    <h2>Jogar online</h2>
+    <p id="avisoSala" role="status"></p>
+    <form class="botoes" id="formCodigo" data-parte="inicio">
+      <input id="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código da sala" placeholder="CÓDIGO">
+      <button>Entrar na sala</button>
+      <button class="leve sairSala" type="button">Voltar</button>
+    </form>
+    <div data-parte="conectando"><button class="leve sairSala">Cancelar</button></div>
+    <div data-parte="esperando">
+      <p id="codigoSala"></p>
+      <div class="botoes"><button id="copiarConvite">Copiar convite</button><button class="leve sairSala">Cancelar</button></div>
+    </div>
+    <div class="botoes" data-parte="fim"><button id="revanche">Revanche</button><button class="leve sairSala">Sair</button></div>
+  </section>
   <section id="pausa" hidden>
     <h2>Pausado</h2>
     <div class="botoes"><button id="continuar">Continuar</button><button id="sair">Voltar ao menu</button></div>
   </section>
 </main>
-<script src="jogo.js?v=21b8ee40"></script>
+<script src="peerjs.min.js"></script>
+<script src="jogo.js?v=53c62107"></script>
 </body>
 </html>
