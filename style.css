@@ -125,6 +125,19 @@ h1 {
 .instalar p { margin-top: 8px; color: var(--suave); }
 
 .videos { padding: 72px var(--margem); }
+.chamadas { display: flex; flex-wrap: wrap; gap: 12px; }
+.botao.youtube { gap: 10px; background: #d90429; color: #fff; }
+.botao.youtube:hover { background: #f01a3e; }
+.redes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+#rotulo-redes { margin-right: 6px; font-size: 0.9375rem; color: var(--suave); }
+.redes .botao {
+  border: 0; font-family: inherit; font-size: 0.9375rem; cursor: pointer; white-space: nowrap;
+  justify-content: center; gap: 8px; min-height: 40px; padding: 6px 14px;
+}
+.redes #copiar { min-width: 120px; }
+.whatsapp svg { color: #25d366; }
+.facebook svg { color: #5b9dff; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .videos ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 24px; }
 .video { display: block; text-decoration: none; line-height: 1.4; }
 .video img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 12px; transition: transform 0.25s; }
@@ -189,6 +202,14 @@ h3 { font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.015em; font-weigh
 
 footer { padding-block: 36px; background: var(--fundo-2); color: var(--suave); }
 
+@media (max-width: 640px) {
+  .so-largo { display: none; }
+  .chamadas { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
+  .chamadas .botao { justify-content: center; padding-inline: 10px; white-space: nowrap; }
+  #rotulo-redes { flex: 1 0 100%; }
+  .redes .botao { flex: 1 1 0; min-height: 44px; padding-inline: 6px; gap: 6px; font-size: 0.875rem; }
+  .redes #copiar { min-width: 0; }
+}
 @media (max-width: 820px) {
   .abertura { flex-direction: column; align-items: stretch; min-height: 0; padding: 32px var(--margem) 0; }
   #palco { position: static; order: 2; height: 430px; margin: 0 calc(-1 * var(--margem)) 0; }

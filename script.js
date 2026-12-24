@@ -231,10 +231,44 @@ function organizar(repos) {
     .sort((a, b) => (posicao(a) === posicao(b) ? 0 : posicao(a) - posicao(b)));
 }
 
+async function copiar(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    // Navegadores dentro de aplicativos costumam bloquear o jeito acima
+    const campo = criar("textarea", "so-leitor");
+    campo.value = texto;
+    campo.readOnly = true;
+    document.body.append(campo);
+    const foco = document.activeElement;
+    campo.select();
+    const deu = document.execCommand("copy");
+    campo.remove();
+    foco?.focus({ preventScroll: true });
+    return deu;
+  }
+}
+
+function montarCompartilhar() {
+  const { link, mensagem } = site.compartilhar;
+  $("no-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(`${mensagem}\n${link}`)}`;
+  $("no-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
+  let espera = 0;
+  $("copiar").addEventListener("click", async () => {
+    const copiou = await copiar(link);
+    const aviso = copiou ? "Link copiado!" : "Não copiou";
+    $("copiar").textContent = aviso;
+    $("copiado").textContent = aviso;
+    clearTimeout(espera);
+    espera = setTimeout(() => { $("copiar").textContent = "Copiar link"; $("copiado").textContent = ""; }, 4000);
+  });
+}
+
 async function iniciar() {
   document.title = `${site.nome} | Projetos de código aberto`;
   document.querySelectorAll("[data-nome]").forEach((el) => { el.textContent = site.nome; });
-  const links = { youtube: site.youtube, github: site.github && `https://github.com/${site.github}` };
+  const links = { youtube: site.youtube, inscrever: site.youtube && `${site.youtube}?sub_confirmation=1`, github: site.github && `https://github.com/${site.github}` };
   document.querySelectorAll("[data-link]").forEach((a) => {
     const url = links[a.dataset.link];
     if (url) a.href = url;
@@ -242,6 +276,7 @@ async function iniciar() {
   });
   $("busca").addEventListener("input", mostrar);
   montarVideos();
+  montarCompartilhar();
   $("fechar").addEventListener("click", () => $("cinema").close());
   $("cinema").addEventListener("close", () => $("tela").replaceChildren());
   let pedido = 0;

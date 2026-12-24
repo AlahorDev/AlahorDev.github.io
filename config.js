@@ -13,6 +13,12 @@ window.SITE = {
   // Nomes dos repositórios que devem aparecer primeiro (opcional)
   destaques: ["Peregrino-DNS"],
 
+  // Botões de compartilhar. O Facebook não aceita mensagem pronta, só o link.
+  compartilhar: {
+    link: "https://alahordev.github.io/",
+    mensagem: "Olha que legal esse site do Alahor Lab: programas grátis para Windows, com o código aberto para quem quiser aprender.",
+  },
+
   // Logo de cada projeto: nome do repositório e arquivo da imagem (opcional)
   logos: {
     "Peregrino-DNS": "logos/Peregrino-DNS.png",
