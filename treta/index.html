@@ -4,42 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Treta de Palito</title>
-<link rel="stylesheet" href="style.css?v=53c62107">
+<link rel="stylesheet" href="style.css?v=9b404293">
 </head>
 <body>
 <main id="palco">
   <canvas id="tela" aria-label="Arena do jogo"></canvas>
   <section id="entrada">
-    <h1>Treta de Palito</h1>
-    <button id="entrar">Entrar</button>
-    <p>Clique ou aperte qualquer tecla</p>
+    <h1>Treta de<br>Palito</h1>
+    <button class="grande" id="entrar">Entrar</button>
   </section>
   <section id="menu" hidden>
-    <h1>Treta de Palito</h1>
-    <p id="aviso">Quem fizer 5 pontos primeiro leva.</p>
-    <div class="botoes">
-      <button data-modo="bot">Contra o bot</button>
-      <button data-modo="dois">2 jogadores</button>
-      <button data-modo="bagunca">Contra 3 bots</button>
-    </div>
-    <div class="botoes">
+    <h1>Treta de<br>Palito</h1>
+    <p id="aviso" role="status"></p>
+    <div class="lista" id="inicio">
+      <button class="grande" id="abreModos">Jogar</button>
       <button class="amigo" id="convidar">Convide seu amigo para jogar online</button>
-      <button class="leve" id="tenhoCodigo">Tenho um código</button>
+      <button class="leve" id="abreAjuda">Como jogar</button>
     </div>
-    <div class="controles">
-      <div><h2>Jogador 1</h2>
-        <p><kbd>A</kbd> <kbd>D</kbd> andar, <kbd>W</kbd> pular, <kbd>S</kbd> defender</p>
-        <p><kbd>F</kbd> bater ou atirar, <kbd>G</kbd> arremessar a arma</p>
-        <p><kbd>E</kbd> segurar, <kbd>Q</kbd> rasteira, <kbd>T</kbd> ou <kbd>1</kbd>–<kbd>9</kbd> zoeira</p>
-        <p>Contra bots: mouse mira e atira, clique direito defende, <kbd>F</kbd> arremessa.</p></div>
-      <div><h2>Jogador 2</h2>
-        <p><kbd>←</kbd> <kbd>→</kbd> andar, <kbd>↑</kbd> pular, <kbd>↓</kbd> defender</p>
-        <p><kbd>K</kbd> bater ou atirar, <kbd>L</kbd> arremessar a arma</p>
-        <p><kbd>J</kbd> segurar, <kbd>I</kbd> rasteira, <kbd>O</kbd> zoeira</p>
-        <p>Com 2 jogadores, a mira busca quem está na sua frente.</p></div>
+    <div class="lista" id="modos" hidden>
+      <button data-modo="bot">Contra o bot</button>
+      <button data-modo="bagunca">Contra 3 bots</button>
+      <button data-modo="dois">2 no mesmo PC</button>
+      <button class="leve" id="tenhoCodigo">Tenho um código de convite</button>
+      <button class="leve" id="fechaModos">Voltar</button>
     </div>
-    <p class="rodape">Zoeiras do Jogador 1: <kbd>1</kbd> dancinha, <kbd>2</kbd> nananana, <kbd>3</kbd> apontar e rir, <kbd>4</kbd> rebolar, <kbd>5</kbd> fingir que dormiu, <kbd>6</kbd> flexão, <kbd>7</kbd> beijinho, <kbd>8</kbd> língua, <kbd>9</kbd> galinha.</p>
-    <p class="rodape"><kbd>P</kbd> pausa, <kbd>M</kbd> liga e desliga o som (<span id="estadoSom">ligado</span>), <kbd>H</kbd> mostra ou esconde as teclas na tela. Defenda na hora exata para devolver o golpe. Bata no ar para dar voadora.</p>
+  </section>
+  <section id="ajuda" hidden>
+    <h2>Como jogar</h2>
+    <p>Quem fizer 5 pontos primeiro leva.</p>
+    <table>
+      <thead><tr><td></td><th scope="col">Bots e online</th><th scope="col">Jogador 1<br>no mesmo PC</th><th scope="col">Jogador 2<br>no mesmo PC</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Andar</th><td><kbd>A</kbd> <kbd>D</kbd></td><td><kbd>A</kbd> <kbd>D</kbd></td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
+        <tr><th scope="row">Pular</th><td><kbd>W</kbd></td><td><kbd>W</kbd></td><td><kbd>↑</kbd></td></tr>
+        <tr><th scope="row">Bater ou atirar</th><td><kbd>Clique</kbd></td><td><kbd>F</kbd></td><td><kbd>K</kbd></td></tr>
+        <tr><th scope="row">Defender</th><td><kbd>Clique direito</kbd></td><td><kbd>S</kbd></td><td><kbd>↓</kbd></td></tr>
+        <tr><th scope="row">Arremessar a arma</th><td><kbd>F</kbd></td><td><kbd>G</kbd></td><td><kbd>L</kbd></td></tr>
+        <tr><th scope="row">Segurar</th><td><kbd>E</kbd></td><td><kbd>E</kbd></td><td><kbd>J</kbd></td></tr>
+        <tr><th scope="row">Rasteira</th><td><kbd>Q</kbd></td><td><kbd>Q</kbd></td><td><kbd>I</kbd></td></tr>
+        <tr><th scope="row">Zoar</th><td><kbd>T</kbd></td><td><kbd>T</kbd></td><td><kbd>O</kbd></td></tr>
+      </tbody>
+    </table>
+    <ul class="zoeiras" aria-label="Zoeiras do Jogador 1"><li><kbd>1</kbd> Dancinha</li><li><kbd>2</kbd> Nananana</li><li><kbd>3</kbd> Apontar e rir</li><li><kbd>4</kbd> Rebolar</li><li><kbd>5</kbd> Fingir que dormiu</li><li><kbd>6</kbd> Flexão</li><li><kbd>7</kbd> Beijinho</li><li><kbd>8</kbd> Língua</li><li><kbd>9</kbd> Galinha</li></ul>
+    <p class="rodape"><kbd>P</kbd> pausa &nbsp; <kbd>M</kbd> som (<span id="estadoSom">ligado</span>) &nbsp; <kbd>H</kbd> teclas na tela</p>
+    <button id="fechaAjuda">Voltar</button>
   </section>
   <section id="sala" hidden>
     <h2>Jogar online</h2>
@@ -62,6 +70,6 @@
   </section>
 </main>
 <script src="peerjs.min.js"></script>
-<script src="jogo.js?v=53c62107"></script>
+<script src="jogo.js?v=9b404293"></script>
 </body>
 </html>
