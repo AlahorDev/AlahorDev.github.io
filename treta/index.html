@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Treta de Palito</title>
-<link rel="stylesheet" href="style.css?v=9b404293">
+<link rel="stylesheet" href="style.css?v=b0493845">
 </head>
 <body>
 <main id="palco">
@@ -14,6 +14,7 @@
     <button class="grande" id="entrar">Entrar</button>
   </section>
   <section id="menu" hidden>
+    <button class="leve telaCheia">Tela cheia</button>
     <h1>Treta de<br>Palito</h1>
     <p id="aviso" role="status"></p>
     <div class="lista" id="inicio">
@@ -47,6 +48,7 @@
     </table>
     <ul class="zoeiras" aria-label="Zoeiras do Jogador 1"><li><kbd>1</kbd> Dancinha</li><li><kbd>2</kbd> Nananana</li><li><kbd>3</kbd> Apontar e rir</li><li><kbd>4</kbd> Rebolar</li><li><kbd>5</kbd> Fingir que dormiu</li><li><kbd>6</kbd> Flexão</li><li><kbd>7</kbd> Beijinho</li><li><kbd>8</kbd> Língua</li><li><kbd>9</kbd> Galinha</li></ul>
     <p class="rodape"><kbd>P</kbd> pausa &nbsp; <kbd>M</kbd> som (<span id="estadoSom">ligado</span>) &nbsp; <kbd>H</kbd> teclas na tela</p>
+    <p><b>Mapas especiais, sem armas:</b> nos <b>Superpoderes</b>, arremessar vira raio laser e segurar o pulo faz voar. Na <b>Briga de Gigantes</b>, pular e cair pesado derruba os prédios.</p>
     <button id="fechaAjuda">Voltar</button>
   </section>
   <section id="sala" hidden>
@@ -66,10 +68,10 @@
   </section>
   <section id="pausa" hidden>
     <h2>Pausado</h2>
-    <div class="botoes"><button id="continuar">Continuar</button><button id="sair">Voltar ao menu</button></div>
+    <div class="botoes"><button id="continuar">Continuar</button><button class="leve telaCheia">Tela cheia</button><button id="sair">Voltar ao menu</button></div>
   </section>
 </main>
 <script src="peerjs.min.js"></script>
-<script src="jogo.js?v=9b404293"></script>
+<script src="jogo.js?v=b0493845"></script>
 </body>
 </html>
