@@ -1,6 +1,6 @@
 const site = window.SITE;
 const $ = (id) => document.getElementById(id);
-const CORES = ["#ff9248", "#74cdf4", "#f3a6c8", "#b9dc7c", "#f5d06b"];
+const CORES = ["#74cdf4", "#ff9248"]; // as duas cores da fibra, alternadas
 const UMA_HORA = 60 * 60 * 1000;
 
 const EXEMPLOS = [
@@ -23,11 +23,6 @@ function botao(texto, url, nome, leve) {
   if (url) a.href = url;
   a.setAttribute("aria-label", `${texto}: ${nome}`);
   return a;
-}
-
-function corDaLinguagem(linguagem) {
-  const soma = [...(linguagem || "")].reduce((t, c) => t + c.charCodeAt(0), 0);
-  return CORES[soma % CORES.length];
 }
 
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -74,10 +69,10 @@ function montarCena(tipo, logo) {
   return cena;
 }
 
-function montar(p) {
+function montar(p, posicao) {
   const v = site.vitrine[p.name];
   const li = criar("li", v ? "projeto vitrine" : "projeto");
-  li.style.setProperty("--cor", corDaLinguagem(v?.feitoCom || p.language));
+  li.style.setProperty("--cor", CORES[posicao % CORES.length]);
 
   const info = criar("div");
   const nome = criar("div", "nome");
@@ -153,15 +148,10 @@ function mostrar() {
   acompanhar();
 }
 
-// A luz desce pela linha junto com a rolagem e acende cada projeto por onde passa.
+// Acende o conector de cada projeto quando a rolagem chega nele.
 function acompanhar() {
-  const trilha = $("trilha");
-  const area = trilha.getBoundingClientRect();
-  const alvo = innerHeight * 0.6;
-  const altura = Math.min(Math.max(alvo - area.top, 0), area.height);
-  trilha.style.setProperty("--luz", `${altura}px`);
   for (const li of $("lista").children) {
-    li.classList.toggle("aceso", li.getBoundingClientRect().top + 48 < alvo);
+    li.classList.toggle("aceso", li.getBoundingClientRect().top + 48 < innerHeight * 0.6);
   }
 }
 

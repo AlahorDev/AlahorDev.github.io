@@ -10,9 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
+  <canvas class="fibra" id="cabo" aria-hidden="true"></canvas>
+  <canvas class="fibra" id="fibra" aria-hidden="true"></canvas>
   <a class="pular" href="#projetos">Ir para os projetos</a>
   <p class="previa" id="previa" hidden>Prévia com projetos de exemplo</p>
 
@@ -26,28 +28,7 @@
 
   <main>
     <section class="abertura" id="inicio">
-      <svg class="grafo" viewBox="0 0 640 520" aria-hidden="true">
-        <g fill="none" stroke-width="5" stroke-linecap="round">
-          <path pathLength="1" stroke="#3f6469" d="M80 520V0"/>
-          <path pathLength="1" stroke="#ff9248" d="M80 440C80 350 220 390 220 300V150C220 70 330 100 330 0"/>
-          <path pathLength="1" stroke="#74cdf4" d="M220 300C220 220 400 270 400 180V120C400 50 520 80 520 0"/>
-          <path pathLength="1" stroke="#f3a6c8" d="M80 490C80 420 540 480 540 360V240C540 170 610 180 610 90V0"/>
-        </g>
-        <g class="pulsos" fill="none" stroke-width="5" stroke-linecap="round">
-          <path pathLength="1" stroke="#fff" d="M80 440C80 350 220 390 220 300V150C220 70 330 100 330 0"/>
-          <path pathLength="1" stroke="#fff" d="M220 300C220 220 400 270 400 180V120C400 50 520 80 520 0"/>
-          <path pathLength="1" stroke="#fff" d="M80 490C80 420 540 480 540 360V240C540 170 610 180 610 90V0"/>
-        </g>
-        <g class="nos" stroke="#0c1c20" stroke-width="6">
-          <circle cx="80" cy="440" r="13" fill="#eaf2ec"/>
-          <circle cx="80" cy="190" r="13" fill="#eaf2ec"/>
-          <circle cx="220" cy="300" r="16" fill="#ff9248"/>
-          <circle cx="220" cy="170" r="13" fill="#ff9248"/>
-          <circle cx="400" cy="160" r="16" fill="#74cdf4"/>
-          <circle cx="540" cy="350" r="16" fill="#f3a6c8"/>
-          <circle cx="540" cy="250" r="13" fill="#f3a6c8"/>
-        </g>
-      </svg>
+      <div id="palco" aria-hidden="true"></div>
       <div class="texto">
         <h1>Viu no vídeo?<br> O código está aqui.</h1>
         <p>Todos os meus projetos de código aberto em um só lugar. Veja como funcionam, baixe e aprenda com eles.</p>
@@ -64,7 +45,6 @@
       </div>
       <p class="estado" id="estado" role="status">Carregando projetos…</p>
       <div class="trilha" id="trilha">
-        <span class="luz" aria-hidden="true"></span>
         <ul class="lista" id="lista"></ul>
       </div>
     </section>
@@ -101,7 +81,8 @@
   </dialog>
 
   <noscript><p class="estado">Ative o JavaScript para ver a lista de projetos.</p></noscript>
-  <script src="config.js"></script>
-  <script src="script.js"></script>
+  <script src="config.js?v=2"></script>
+  <script src="fibra.js?v=2"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
