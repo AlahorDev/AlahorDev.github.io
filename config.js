@@ -61,5 +61,5 @@ window.SITE = {
   ],
 
   // Nomes dos repositórios que não devem aparecer (opcional)
-  esconder: [],
+  esconder: ["AlahorDev.github.io"],
 };
