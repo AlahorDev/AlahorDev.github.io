@@ -122,6 +122,12 @@ function montar(p, posicao) {
   acoes.append(baixar, botao("Ver código", p.html_url, p.name, true));
   if (/^https?:\/\//i.test(p.homepage || "")) acoes.append(botao("Abrir site", p.homepage, p.name, true));
 
+  li.addEventListener("pointermove", (e) => {
+    const caixa = li.getBoundingClientRect();
+    li.style.setProperty("--mx", `${e.clientX - caixa.left - 66}px`);
+    li.style.setProperty("--my", `${e.clientY - caixa.top - 6}px`);
+  });
+
   const galho = criar("span", "galho");
   galho.setAttribute("aria-hidden", "true");
   if (v) {

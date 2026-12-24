@@ -84,6 +84,40 @@ h1 {
 .barras span { flex: 1; border-radius: 6px 6px 0 0; background: #f0283c; transform-origin: bottom; animation: tocar 1s ease-in-out infinite alternate; }
 @keyframes tocar { from { transform: scaleY(0.25); } }
 
+/* Ao passar o mouse, o projeto se ergue e a luz segue o cursor na cor da fibra dele */
+@media (min-width: 821px) {
+  .projeto { isolation: isolate; }
+  .projeto::before, .projeto::after {
+    content: ""; position: absolute; left: 66px; top: 6px; bottom: 6px;
+    width: min(100% - 46px, 1010px); border-radius: 24px; opacity: 0; pointer-events: none;
+    transition: opacity 0.35s, transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .vitrine::before, .vitrine::after { bottom: 28px; }
+  .projeto::before {
+    z-index: -1;
+    background:
+      radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--cor) 20%, transparent), transparent),
+      var(--fundo-2);
+    box-shadow: 0 24px 60px -18px color-mix(in srgb, var(--cor) 45%, transparent), 0 18px 40px #0006;
+  }
+  .projeto::after {
+    padding: 1.5px;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), #fff, var(--cor) 30%, color-mix(in srgb, var(--cor) 22%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .projeto > :not(.galho) { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .projeto:is(:hover, :focus-within)::before, .projeto:is(:hover, :focus-within)::after { opacity: 1; transform: translateY(-6px); }
+  .projeto:is(:hover, :focus-within) > :not(.galho) { transform: translateY(-6px); }
+  .projeto:is(:hover, :focus-within) .galho { opacity: 1; filter: drop-shadow(0 0 8px var(--cor)); }
+}
+.cena { box-shadow: 0 0 0 1px transparent; transition: box-shadow 0.45s, transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@media (hover: none), (max-width: 820px) {
+  /* No celular não há mouse: a cena acende quando a pessoa chega no projeto */
+  .aceso .cena { box-shadow: 0 0 0 1.5px var(--cor), 0 12px 44px -8px color-mix(in srgb, var(--cor) 60%, transparent); }
+}
+
 .instalar { padding: 72px var(--margem); background: var(--fundo-2); }
 .instalar ol { counter-reset: passo; list-style: none; padding: 0; margin-top: 36px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; }
 .instalar li { counter-increment: passo; }
