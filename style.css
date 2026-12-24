@@ -162,11 +162,16 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -0.025
 .trilha { position: relative; }
 .galho {
   position: absolute; left: calc(var(--margem) / -2); top: 6px; width: calc(var(--margem) / 2 + 50px); height: 44px;
-  border: solid var(--cor); border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 32px;
   opacity: 0.6; transition: opacity 0.35s, filter 0.35s;
 }
+/* O fio sobe junto com o cabo e some aos poucos, para não aparecer a ponta cortada */
+.galho::before {
+  content: ""; position: absolute; inset: -46px 9px 0 0;
+  border: solid var(--cor); border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 32px;
+  -webkit-mask: linear-gradient(transparent, #000 58px); mask: linear-gradient(transparent, #000 58px);
+}
 .galho::after {
-  content: ""; position: absolute; right: -10px; bottom: -10px;
+  content: ""; position: absolute; right: -10px; bottom: -10.25px;
   width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--cor);
   background: radial-gradient(circle, #fff 0 3.5px, var(--fundo) 4.5px);
   transition: transform 0.35s, box-shadow 0.35s;

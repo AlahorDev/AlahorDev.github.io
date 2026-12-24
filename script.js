@@ -232,7 +232,7 @@ function organizar(repos) {
 }
 
 async function iniciar() {
-  document.title = `${site.nome} | Programas grátis para Windows`;
+  document.title = `${site.nome} | Projetos de código aberto`;
   document.querySelectorAll("[data-nome]").forEach((el) => { el.textContent = site.nome; });
   const links = { youtube: site.youtube, github: site.github && `https://github.com/${site.github}` };
   document.querySelectorAll("[data-link]").forEach((a) => {

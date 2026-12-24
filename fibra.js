@@ -53,6 +53,7 @@
   let fios = [];
   let poeira = [];
   let fimDoLeque = 0;
+  let saidas = []; // de onde sai a luz neon de cada projeto
   let tintas = new Map();
   let antes = 0;
   let rodando = false;
@@ -204,6 +205,38 @@
       cp.stroke();
     }
 
+    // Fio de cada projeto: do conector até entrar no cabo, seguindo o desenho do CSS
+    saidas = [...document.querySelectorAll(".projeto")].map((li) => {
+      const g = li.querySelector(".galho").getBoundingClientRect();
+      const x = g.left + 0.75;
+      const y = g.bottom + rolagem - 0.75;
+      const alto = g.top + rolagem - 46; // o fio acompanha o cabo e some aos poucos
+      const r = 32;
+      const pts = [[g.right - 1, y], [x + r, y]];
+      for (let j = 1; j <= 10; j++) {
+        const a = (j / 10) * (Math.PI / 2);
+        pts.push([x + r - Math.sin(a) * r, y - r + Math.cos(a) * r]);
+      }
+      pts.push([x, alto]);
+      let soma = 0;
+      const fio = pts.map(([px, py], i) => {
+        if (i) soma += Math.hypot(px - pts[i - 1][0], py - pts[i - 1][1]);
+        return { x: px, y: py, s: soma };
+      });
+      // Ponto do cabo, na beirada esquerda, na altura em que o fio encosta
+      let entrada = 0;
+      for (let i = 1; i < rota.length; i++) {
+        const a = rota[i - 1];
+        const b = rota[i];
+        if (Math.abs(a.x - esq) < 1 && Math.abs(b.x - esq) < 1 && a.y >= alto && b.y <= alto) {
+          entrada = a.s + (a.y - alto);
+          break;
+        }
+      }
+      const c = getComputedStyle(li).getPropertyValue("--cor").trim() === "#74cdf4" ? AZUL : LARANJA;
+      return { fio, soma, entrada, cor: c, total: soma + comprimento - entrada };
+    }).filter((p) => p.entrada > 0);
+
     if (!poeira.length) {
       poeira = Array.from({ length: pequeno ? 22 : 60 }, () => ({
         x: sorte(), y: sorte(),
@@ -250,6 +283,71 @@
     const [x1, x2] = lado("x");
     const [y1, y2] = lado("y");
     return [x1 + (x2 - x1) * r, y1 + (y2 - y1) * r];
+  }
+
+  function pontoDaSaida(p, d) {
+    if (d >= p.soma) return pontoDoCabo(p.entrada + d - p.soma, 0);
+    let i = 1;
+    while (p.fio[i].s < d) i++;
+    const a = p.fio[i - 1];
+    const b = p.fio[i];
+    const r = (d - a.s) / (b.s - a.s || 1);
+    return [a.x + (b.x - a.x) * r, a.y + (b.y - a.y) * r];
+  }
+
+  // Luz neon: pisca no conector, corre pelo fio, entra no cabo e diminui enquanto sobe
+  function desenharSaidas(tempo, cima, baixo) {
+    const INTERVALO = 2.3; // várias luzes sobem ao mesmo tempo, como gente baixando
+    const CARGA = 0.9;
+    saidas.forEach((p, i) => {
+      const relogio = tempo + i * 1.4;
+      for (let idade = relogio % INTERVALO; ; idade += INTERVALO) {
+        const pisca = 0.62 + 0.38 * Math.cos(idade * 15); // menos de 3 piscadas por segundo
+        if (idade < CARGA) {
+          const { x, y } = p.fio[0];
+          if (y > cima && y < baixo) {
+            const carga = idade / CARGA;
+            brilho(p.cor, x, y, 40 + 60 * carga, carga * pisca);
+          }
+          continue;
+        }
+        const t = idade - CARGA;
+        const d = t < 0.8 ? 150 * t : 120 + 340 * (t - 0.8); // sai devagar e acelera na fibra
+        if (d >= p.total) break;
+        const falta = 1 - d / p.total;
+        const tamanho = 14 + 40 * falta ** 1.6;
+        const forca = Math.min(1, falta * 6) * (0.45 + 0.55 * pisca);
+
+        // O fio fica aceso enquanto a luz passa e apaga aos poucos
+        const aceso = Math.max(0, 1 - Math.max(0, d - p.soma) / 160);
+        if (aceso && p.fio[0].y > cima && p.fio[0].y - 100 < baixo) {
+          const topo = p.fio[p.fio.length - 1].y;
+          const some = ctx.createLinearGradient(0, topo, 0, topo + 58);
+          some.addColorStop(0, cor(p.cor, 0));
+          some.addColorStop(1, cor(p.cor, 1));
+          ctx.beginPath();
+          ctx.lineCap = "butt";
+          ctx.moveTo(p.fio[0].x - 10, p.fio[0].y); // começa na borda da bolinha
+          for (const q of p.fio.slice(1)) ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = some;
+          ctx.globalAlpha = 0.22 * aceso;
+          ctx.lineWidth = 7;
+          ctx.stroke();
+          ctx.globalAlpha = 0.9 * aceso;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        for (let j = 13; j >= 0; j--) {
+          const atras = d - j * (3 + 4 * falta);
+          if (atras < 0) continue;
+          const [x, y] = pontoDaSaida(p, atras);
+          if (y < cima - 30 || y > baixo + 30) continue;
+          const cauda = 1 - j / 14;
+          brilho(p.cor, x, y, tamanho * (0.35 + 0.65 * cauda), j ? forca * 0.4 * cauda : forca);
+        }
+      }
+    });
   }
 
   function desenhar(tempo, passo) {
@@ -345,6 +443,7 @@
         brilho(f.cor, ponta[0], ponta[1], 12 + f.aceso * 26 + perto * 18, 0.6 + f.aceso * 0.4 + perto * 0.4);
       }
     }
+    if (!semMovimento.matches) desenharSaidas(tempo, cima, baixo);
     ctx.globalAlpha = 1;
   }
 
