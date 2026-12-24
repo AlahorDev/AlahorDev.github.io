@@ -49,6 +49,17 @@ function montarCena(tipo, logo) {
   cena.setAttribute("aria-hidden", "true");
   if (tipo === "ceu") {
     cena.append(criar("span", "falcao"));
+  } else if (tipo === "pena") {
+    const pena = criar("img");
+    pena.src = logo;
+    pena.alt = "";
+    const memoria = criar("div", "memoria");
+    for (let i = 0; i < 40; i++) {
+      const bloco = criar("span");
+      bloco.style.animationDelay = `${(i % 10) * 0.13 + Math.floor(i / 10) * 0.07 - 6}s`;
+      memoria.append(bloco);
+    }
+    cena.append(memoria, pena);
   } else {
     if (logo) {
       const img = criar("img");
@@ -98,8 +109,9 @@ function montar(p, posicao) {
   if (linguagem) dados.append(criar("span", "linguagem", linguagem));
   if (v) dados.append(criar("span", "", v.requisito));
   if (p.instalador) {
-    const mb = Math.max(1, Math.round(p.instalador.tamanho / 1048576));
-    dados.append(criar("span", "", `Versão ${p.instalador.versao.replace(/^v/i, "")}, ${mb} MB`));
+    const mb = p.instalador.tamanho / 1048576;
+    const tamanho = mb < 1 ? `${Math.ceil(mb * 1024)} KB` : `${Math.round(mb)} MB`;
+    dados.append(criar("span", "", `Versão ${p.instalador.versao.replace(/^v/i, "")}, ${tamanho}`));
   }
   if (p.stargazers_count) {
     dados.append(criar("span", "", `${p.stargazers_count} ${p.stargazers_count === 1 ? "estrela" : "estrelas"}`));
@@ -195,7 +207,7 @@ async function buscarInstalador(repo) {
 
 // O GitHub limita consultas por visitante, então guardamos a resposta por uma hora.
 async function buscarNoGitHub() {
-  const chave = `projetos-v2:${site.github}`;
+  const chave = `projetos-v3:${site.github}`;
   let salvo = null;
   try { salvo = JSON.parse(localStorage.getItem(chave)); } catch {}
   if (salvo && Date.now() - salvo.quando < UMA_HORA) return salvo;

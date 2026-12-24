@@ -11,7 +11,7 @@ window.SITE = {
   youtube: "https://www.youtube.com/@AlahorLab",
 
   // Nomes dos repositórios que devem aparecer primeiro (opcional)
-  destaques: ["Peregrino-DNS"],
+  destaques: ["Peregrino-DNS", "DigoPLAY", "LeveRAM"],
 
   // Botões de compartilhar. O Facebook não aceita mensagem pronta, só o link.
   compartilhar: {
@@ -23,10 +23,11 @@ window.SITE = {
   logos: {
     "Peregrino-DNS": "logos/Peregrino-DNS.png",
     "DigoPLAY": "logos/DigoPLAY.png",
+    "LeveRAM": "logos/LeveRAM.png",
   },
 
   // Projetos com vitrine grande. Os outros aparecem na lista simples.
-  // cena: "ceu" (falcão voando) ou "som" (logo com barras de música)
+  // cena: "ceu" (falcão voando) "som" (logo com barras de música) ou "pena" (logo flutuando sobre a memória)
   vitrine: {
     "Peregrino-DNS": {
       titulo: "Peregrino DNS",
@@ -55,6 +56,19 @@ window.SITE = {
       feitoCom: "Rust",
       requisito: "Windows 10 ou 11",
       video: "7wkTnCmDEoI",
+    },
+    "LeveRAM": {
+      titulo: "LeveRAM",
+      cena: "pena",
+      resumo: "Libera a memória RAM do Windows com um clique e cuida dela enquanto você joga.",
+      faz: [
+        "Reconhece jogos da Steam, Epic, Riot, Xbox e outros",
+        "Limpa o cache quando o jogo abre e só age na partida se faltar memória",
+        "Mostra a memória antes, depois e 30 segundos após a limpeza",
+        "Abre direto, sem instalar",
+      ],
+      feitoCom: "C#",
+      requisito: "Windows 10 ou 11",
     },
   },
 

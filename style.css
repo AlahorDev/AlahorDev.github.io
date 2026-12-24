@@ -82,6 +82,22 @@ h1 {
 .som img { position: absolute; left: 50%; top: 13%; width: 34%; transform: translateX(-50%); }
 .barras { position: absolute; inset: auto 7% 0; height: 38%; display: flex; align-items: end; gap: 1.2%; }
 .barras span { flex: 1; border-radius: 6px 6px 0 0; background: #f0283c; transform-origin: bottom; animation: tocar 1s ease-in-out infinite alternate; }
+.pena { background: radial-gradient(circle at 50% 30%, #3b2f7d, #151a3a 75%); }
+.pena img { position: absolute; left: 31%; top: 8%; width: 38%; animation: flutuar 6s ease-in-out infinite; filter: drop-shadow(0 14px 18px #0007); }
+@keyframes flutuar {
+  0%, 100% { transform: translate(-46%, 6%) rotate(-14deg); }
+  50% { transform: translate(46%, 0) rotate(12deg); }
+  25%, 75% { transform: translate(0, 16%) rotate(0deg); }
+}
+/* Blocos de memória: enchem aos poucos e se esvaziam em onda quando a pena passa */
+.memoria { position: absolute; inset: auto 8% 9%; height: 32%; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4%  1.6%; }
+.memoria span { border-radius: 4px; background: #8f7bff; opacity: 0.16; animation: esvaziar 6s linear infinite; }
+@keyframes esvaziar {
+  0% { opacity: 1; background: #b574ff; }
+  9% { opacity: 0.16; background: #3fcbe8; }
+  45% { opacity: 0.16; }
+  85%, 100% { opacity: 1; background: #b574ff; }
+}
 @keyframes tocar { from { transform: scaleY(0.25); } }
 
 /* Ao passar o mouse, o projeto se ergue e a luz segue o cursor na cor da fibra dele */
