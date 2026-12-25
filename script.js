@@ -44,7 +44,7 @@ function linkDeVideo(id, classe, texto) {
   return a;
 }
 
-function montarCena(tipo, logo, foto) {
+function montarCena(tipo, logo, foto, tela) {
   const cena = criar("div", `cena ${tipo}`);
   cena.setAttribute("aria-hidden", "true");
   if (tipo === "foto") {
@@ -83,7 +83,32 @@ function montarCena(tipo, logo, foto) {
     }
     cena.append(barras);
   }
+  if (tela) {
+    const img = criar("img", "tela");
+    img.src = tela;
+    img.alt = "";
+    img.loading = "lazy";
+    cena.append(img);
+  }
   return cena;
+}
+
+// O cartão inclina para o lado do mouse. A área que ouve o mouse fica parada, para a borda não tremer.
+function inclinar(area, cartao, graus) {
+  area.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const caixa = area.getBoundingClientRect();
+    const x = (e.clientX - caixa.left) / caixa.width;
+    const y = (e.clientY - caixa.top) / caixa.height;
+    cartao.style.setProperty("--mx", `${e.clientX - caixa.left - cartao.offsetLeft}px`);
+    cartao.style.setProperty("--my", `${e.clientY - caixa.top - cartao.offsetTop}px`);
+    cartao.style.setProperty("--ry", `${(x * 2 - 1) * graus}deg`);
+    cartao.style.setProperty("--rx", `${(1 - y * 2) * graus}deg`);
+  });
+  area.addEventListener("pointerleave", () => {
+    cartao.style.removeProperty("--rx");
+    cartao.style.removeProperty("--ry");
+  });
 }
 
 let aberto = ""; // só um projeto fica aberto por vez, para a página não ficar comprida
@@ -174,11 +199,8 @@ function montar(p, posicao) {
   else acoes.append(baixar, botao("Ver código", p.html_url, p.name, true));
   if (/^https?:\/\//i.test(p.homepage || "")) acoes.append(botao("Abrir site", p.homepage, p.name, true));
 
-  li.addEventListener("pointermove", (e) => {
-    const caixa = li.getBoundingClientRect();
-    li.style.setProperty("--mx", `${e.clientX - caixa.left - 66}px`);
-    li.style.setProperty("--my", `${e.clientY - caixa.top - 6}px`);
-  });
+  const cartao = criar("div", "cartao");
+  inclinar(li, cartao, 3);
 
   const galho = criar("span", "galho");
   galho.setAttribute("aria-hidden", "true");
@@ -187,10 +209,11 @@ function montar(p, posicao) {
   if (v) {
     if (v.video) acoes.append(linkDeVideo(v.video, "botao leve", "Assistir ao vídeo"));
     info.append(acoes);
-    li.append(tronco, galho, info, montarCena(v.cena, site.logos[p.name], v.foto));
+    cartao.append(info, montarCena(v.cena, site.logos[p.name], v.foto, v.tela));
   } else {
-    li.append(tronco, galho, info, acoes);
+    cartao.append(info, acoes);
   }
+  li.append(tronco, galho, cartao);
   li.id = p.name; // permite mandar um link direto, como #LeveRAM
   pintarProjeto(li, aberto === p.name);
   abrir.addEventListener("click", (e) => {
@@ -283,6 +306,7 @@ function irParaOLink() {
 
 // Acende o conector de cada projeto quando a rolagem chega nele.
 function acompanhar() {
+  document.querySelector(".topo").classList.toggle("rolou", scrollY > 24);
   for (const li of $("lista").querySelectorAll(".rotulo, .projeto")) {
     li.classList.toggle("aceso", li.getBoundingClientRect().top + 48 < innerHeight * 0.6);
   }
@@ -296,7 +320,10 @@ function montarVideos() {
     capa.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
     capa.alt = "";
     capa.loading = "lazy";
-    a.append(capa, criar("span", "", titulo));
+    const quadro = criar("span", "quadro");
+    quadro.append(capa);
+    inclinar(a, quadro, 9);
+    a.append(quadro, criar("span", "", titulo));
     li.append(a);
     return li;
   }));
@@ -392,6 +419,26 @@ function montarCompartilhar() {
   });
 }
 
+// O pedido se escreve e vira programa quando a pessoa chega nele, uma vez só
+function ligarOficina() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const oficina = $("oficina");
+  const pedido = oficina.querySelector(".pedido");
+  const texto = pedido.textContent;
+  pedido.replaceChildren(criar("span", "so-leitor", texto), ...texto.split(" ").flatMap((palavra, i) => {
+    const s = criar("span", "", palavra);
+    s.setAttribute("aria-hidden", "true");
+    s.style.setProperty("--i", i);
+    return [s, " "];
+  }));
+  oficina.classList.add("espera");
+  new IntersectionObserver(([e], olho) => {
+    if (!e.isIntersecting) return;
+    oficina.classList.replace("espera", "ligada");
+    olho.disconnect();
+  }, { threshold: 0.35 }).observe(oficina);
+}
+
 async function iniciar() {
   document.title = `${site.nome} | Projetos de código aberto`;
   document.querySelectorAll("[data-nome]").forEach((el) => { el.textContent = site.nome; });
@@ -404,6 +451,7 @@ async function iniciar() {
   $("busca").addEventListener("input", mostrar);
   montarVideos();
   montarCompartilhar();
+  ligarOficina();
   $("fechar").addEventListener("click", () => $("cinema").close());
   $("cinema").addEventListener("close", () => $("tela").replaceChildren());
   let pedido = 0;

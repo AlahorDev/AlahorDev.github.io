@@ -37,10 +37,12 @@ window.SITE = {
 
   // Projetos com vitrine grande. Os outros aparecem na lista simples.
   // cena: "ceu" (falcão voando) "som" (logo com barras de música), "pena" (logo flutuando sobre a memória) ou "foto" (a imagem em "foto")
+  // tela: foto da janela do programa, que aparece dentro da cena (opcional)
   vitrine: {
     "Peregrino-DNS": {
       titulo: "Peregrino DNS",
       cena: "ceu",
+      tela: "imagens/tela-peregrino.webp",
       resumo: "Descubra o DNS mais rápido para a sua internet e troque com um clique.",
       faz: [
         "Testa os servidores ao vivo e deixa o mais rápido no topo",
@@ -55,6 +57,7 @@ window.SITE = {
     "DigoPLAY": {
       titulo: "DigoPLAY",
       cena: "som",
+      tela: "imagens/tela-digoplay.webp",
       resumo: "Um player pequeno que fica perto do relógio e toca YouTube e as músicas do seu computador.",
       faz: [
         "Continua tocando com a janela escondida",
@@ -69,6 +72,7 @@ window.SITE = {
     "LeveRAM": {
       titulo: "LeveRAM",
       cena: "pena",
+      tela: "imagens/tela-leveram.webp",
       resumo: "Libera a memória RAM do Windows com um clique e cuida dela enquanto você joga.",
       faz: [
         "Reconhece jogos da Steam, Epic, Riot, Xbox e outros",

@@ -1,4 +1,4 @@
-// Fibra ótica: um cabo só atravessa a página inteira e se abre em leque no topo.
+// Fibra ótica: um cabo só atravessa a página inteira, entra no núcleo de IA e se abre em leque no topo.
 // O cabo parado é desenhado uma vez; as luzes e o leque são animados por cima.
 (() => {
   const parada = document.getElementById("cabo");
@@ -57,6 +57,27 @@
   let tintas = new Map();
   let antes = 0;
   let rodando = false;
+  // Núcleo: uma rede de neurônios em 3D, onde a fibra entra e de onde o leque sai
+  const nucleo = { x: 0, y: 0, raio: 0, giro: 0, inclina: 0 };
+  const NEURONIOS = Array.from({ length: 150 }, (_, i) => {
+    const y = 1 - (2 * (i + 0.5)) / 150;
+    const r = Math.sqrt(1 - y * y);
+    const a = i * 2.39996;
+    const fundo = i % 5 ? 1 : 0.62; // alguns ficam por dentro
+    return { x: Math.cos(a) * r * fundo, y: y * fundo, z: Math.sin(a) * r * fundo, cor: i % 4 === 1 ? LARANJA : AZUL, aceso: 0, sx: 0, sy: 0, p: 0, vizinhos: [] };
+  });
+  const LIGACOES = [];
+  NEURONIOS.forEach((a, i) => {
+    NEURONIOS.map((b, j) => [Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), j])
+      .sort((m, n) => m[0] - n[0]).slice(1, 5).forEach(([, j]) => {
+        if (a.vizinhos.includes(j)) return;
+        a.vizinhos.push(j);
+        NEURONIOS[j].vizinhos.push(i);
+        LIGACOES.push([a, NEURONIOS[j]]);
+      });
+  });
+  // Pensamentos: luzes que pulam de um neurônio para o vizinho
+  const PENSAMENTOS = Array.from({ length: 26 }, (_, i) => ({ de: i * 5, para: NEURONIOS[i * 5].vizinhos[0], t: sorte() }));
   const mouse = { x: 0, y: 0, forca: 0, alvo: 0 };
 
   function curva(a, b, c, d, t) {
@@ -108,6 +129,9 @@
       y: topo + altura * (pequeno ? 0.8 : 0.76),
     };
     const base = topo + altura * 0.95;
+    nucleo.raio = Math.min(altura * 0.215, largura * (pequeno ? 0.27 : 0.15));
+    nucleo.x = pivo.x;
+    nucleo.y = pivo.y - nucleo.raio * 0.8;
     const meia = Math.min(8, margem * 0.23);
     const raioCanto = pequeno ? 24 : 46;
     const esq = margem / 2;
@@ -380,6 +404,117 @@
     });
   }
 
+  function desenharNucleo(tempo, passo) {
+    const { x, y } = nucleo;
+    const parado = semMovimento.matches;
+    const nascer = parado ? 1 : 1 - (1 - Math.min(1, tempo / 1.8)) ** 3;
+    const raio = nucleo.raio * nascer * (1 + 0.015 * Math.sin(tempo * 1.6));
+    if (raio < 1) return;
+    const puxa = (v) => Math.max(-1, Math.min(1, v)) * mouse.forca;
+    nucleo.giro += passo * 0.28;
+    nucleo.inclina += (puxa((mouse.y - y) / 500) * 0.5 - nucleo.inclina) * Math.min(1, passo * 4);
+    const giro = nucleo.giro + puxa((mouse.x - x) / 700) * 0.7;
+    const [cg, sg] = [Math.cos(giro), Math.sin(giro)];
+    const [ci, si] = [Math.cos(0.32 + nucleo.inclina), Math.sin(0.32 + nucleo.inclina)];
+    const projetar = (px, py, pz) => {
+      const x1 = px * cg + pz * sg;
+      const z1 = pz * cg - px * sg;
+      const y2 = py * ci - z1 * si;
+      const z2 = z1 * ci + py * si;
+      const p = 3.2 / (3.2 - z2);
+      return [x + x1 * p * raio, y + y2 * p * raio, (z2 + 1.2) / 2.4];
+    };
+
+    // Apaga a fibra que passa por trás, para o leque nascer na superfície
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = 1;
+    const vazio = ctx.createRadialGradient(x, y, raio * 0.3, x, y, raio * 1.08);
+    vazio.addColorStop(0, "rgba(0,0,0,0.92)");
+    vazio.addColorStop(0.75, "rgba(0,0,0,0.75)");
+    vazio.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = vazio;
+    ctx.fillRect(x - raio * 1.1, y - raio * 1.1, raio * 2.2, raio * 2.2);
+    ctx.globalCompositeOperation = "lighter";
+
+    const aura = ctx.createRadialGradient(x, y, 0, x, y, raio * 2);
+    aura.addColorStop(0, cor(AZUL, 0.34));
+    aura.addColorStop(0.3, cor(AZUL, 0.13));
+    aura.addColorStop(0.5, cor(AZUL, 0.1));
+    aura.addColorStop(1, cor(AZUL, 0));
+    ctx.fillStyle = aura;
+    ctx.fillRect(x - raio * 2, y - raio * 2, raio * 4, raio * 4);
+    const batida = 0.75 + 0.25 * Math.sin(tempo * 2.2);
+    brilho(LARANJA, x, y, raio * 1.5, 0.5 * batida);
+    brilho(AZUL, x, y, raio * 0.8, 0.85 * batida);
+
+    for (const n of NEURONIOS) {
+      [n.sx, n.sy, n.p] = projetar(n.x, n.y, n.z);
+      n.aceso *= Math.exp(-passo * 2.4);
+    }
+    // Ligações em faixas de profundidade: as da frente brilham mais
+    for (let faixa = 0; faixa < 5; faixa++) {
+      ctx.beginPath();
+      for (const [a, b] of LIGACOES) {
+        if (Math.min(4, Math.floor(((a.p + b.p) / 2) * 5)) !== faixa) continue;
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+      }
+      ctx.globalAlpha = 0.1 + faixa * 0.11;
+      ctx.lineWidth = 0.6 + faixa * 0.14;
+      ctx.strokeStyle = cor(AZUL, 1);
+      ctx.stroke();
+    }
+    for (const n of NEURONIOS) brilho(n.cor, n.sx, n.sy, (5 + 10 * n.p + 22 * n.aceso) * (raio / 170 + 0.35), 0.25 + 0.6 * n.p + n.aceso);
+
+    for (const s of PENSAMENTOS) {
+      s.t += passo * 2.1;
+      if (s.t >= 1) {
+        const n = NEURONIOS[s.para];
+        n.aceso = 1;
+        s.de = s.para;
+        s.para = n.vizinhos[Math.floor(sorte() * n.vizinhos.length)];
+        s.t = 0;
+      }
+      const a = NEURONIOS[s.de];
+      const b = NEURONIOS[s.para];
+      const px = a.sx + (b.sx - a.sx) * s.t;
+      const py = a.sy + (b.sy - a.sy) * s.t;
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(px, py);
+      ctx.globalAlpha = 0.3 + 0.6 * a.p;
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = cor(a.cor, 1);
+      ctx.stroke();
+      brilho(a.cor, px, py, 14, 0.4 + 0.6 * a.p);
+    }
+
+    // Dois anéis em órbita, cada um com uma luz correndo
+    [[AZUL, 1.3, 0.42, 0.5], [LARANJA, 1.42, -0.5, -0.36]].forEach(([c, tam, torto, ritmo], i) => {
+      const ponto = (a) => {
+        const ax = Math.cos(a) * raio * tam;
+        const ay = Math.sin(a) * raio * tam * (0.24 + nucleo.inclina * 0.2);
+        return [x + ax * Math.cos(torto) - ay * Math.sin(torto), y + ax * Math.sin(torto) + ay * Math.cos(torto), Math.sin(a)];
+      };
+      const luz = tempo * ritmo * 2 + i * 2;
+      ctx.strokeStyle = cor(c, 1);
+      ctx.lineWidth = 1.3;
+      for (let k = 0; k < 72; k++) {
+        const a = (k / 72) * Math.PI * 2;
+        const [x1, y1, frente] = ponto(a);
+        const [x2, y2] = ponto(a + Math.PI / 36);
+        const atras = (((luz - a) * Math.sign(ritmo)) % 6.283 + 6.283) % 6.283;
+        ctx.globalAlpha = (0.16 + 0.75 * Math.max(0, 1 - atras / 1.6)) * (frente < 0 ? 0.35 : 1);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      const [lx, ly, frente] = ponto(luz);
+      brilho(c, lx, ly, 26, frente < 0 ? 0.4 : 1);
+    });
+  }
+
   function desenhar(tempo, passo) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, viva.width, viva.height);
@@ -473,6 +608,7 @@
         brilho(f.cor, ponta[0], ponta[1], 12 + f.aceso * 26 + perto * 18, 0.6 + f.aceso * 0.4 + perto * 0.4);
       }
     }
+    if (lequeVisivel) desenharNucleo(tempo, passo);
     if (!semMovimento.matches) desenharSaidas(tempo, cima, baixo);
     ctx.globalAlpha = 1;
   }

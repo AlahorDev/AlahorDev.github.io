@@ -16,12 +16,12 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Página do Alahor Lab: Viu no vídeo? O código está aqui. Um leque de fibra ótica e as logos do Peregrino DNS, do DigoPLAY e do LeveRAM">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0c1c20">
+  <meta name="theme-color" content="#050d12">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1c20'/%3E%3Cpath d='M10 26V6M10 20c0-7 12-3 12-11' fill='none' stroke='%23ff9248' stroke-width='3'/%3E%3Ccircle cx='22' cy='8' r='4' fill='%23ff9248'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..800&display=swap">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <canvas class="fibra" id="cabo" aria-hidden="true"></canvas>
@@ -33,6 +33,7 @@
     <a class="marca" href="#inicio"><img id="avatar" alt="" width="36" height="36" hidden><span data-nome></span></a>
     <nav aria-label="Links">
       <a class="so-largo" href="#projetos">Projetos</a>
+      <a class="so-largo" href="#criacao">Como eu crio</a>
       <a class="so-largo" href="#instalar">Como instalar</a>
       <a class="so-largo" href="#videos">Vídeos</a>
       <a data-link="youtube">YouTube</a>
@@ -44,12 +45,23 @@
     <section class="abertura" id="inicio">
       <div id="palco" aria-hidden="true"></div>
       <div class="texto">
-        <h1>Viu no vídeo?<br> O código está aqui.</h1>
-        <p>Todos os meus projetos de código aberto em um só lugar. Veja como funcionam, baixe e aprenda com eles.</p>
+        <h1 id="titulo">Programas grátis para Windows,<br> criados com IA.</h1>
+        <script>
+          // Separa o título em letras antes de ele aparecer; o leitor de tela continua lendo a frase inteira
+          (() => {
+            const h1 = document.getElementById("titulo");
+            const linhas = h1.innerHTML.split("<br>").map((l) => l.trim());
+            h1.setAttribute("aria-label", linhas.join(" "));
+            let i = 0;
+            h1.innerHTML = linhas.map((l) => `<span class="linha" aria-hidden="true">${l.split(" ").map((p) =>
+              `<span class="palavra">${[...p].map((c) => `<span class="letra" style="--i:${i++}">${c}</span>`).join("")}</span>`).join(" ")}</span>`).join("");
+          })();
+        </script>
+        <p>Tudo o que aparece no canal está aqui, com o código aberto. Baixe, use e aprenda como foi feito.</p>
         <div class="chamadas">
-          <a class="botao" href="#projetos">Ver projetos</a>
+          <a class="botao" href="#projetos">Ver programas</a>
           <a class="botao youtube" data-link="youtube"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.500 0-9.400.6A3 3 0 0 0 .5 6.200 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.800 3 3 0 0 0 2.100 2.100c1.900.6 9.400.6 9.400.6s7.500 0 9.400-.6a3 3 0 0 0 2.100-2.100A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.800zM9.600 15.600V8.400l6.200 3.600z"/></svg>Canal no YouTube</a>
-          <a class="botao jogo" href="treta/" style="grid-column: 1 / -1">Jogar Treta de Palito</a>
+          <a class="botao jogo" href="treta/">Jogar Treta de Palito</a>
         </div>
         <div class="redes" role="group" aria-labelledby="rotulo-redes">
           <span id="rotulo-redes">Compartilhe</span>
@@ -72,6 +84,31 @@
       <div class="trilha" id="trilha">
         <div id="lista"></div>
       </div>
+    </section>
+
+    <section class="criacao" id="criacao" aria-labelledby="titulo-criacao">
+      <div>
+        <h2 id="titulo-criacao">Da ideia ao programa, com IA</h2>
+        <p>Não sou programador profissional. Aprendo na prática, com a inteligência artificial do lado, e mostro tudo no canal.</p>
+        <ol>
+          <li><h3>Eu explico a ideia</h3><p>Conto o problema e como o programa deve funcionar, em português mesmo.</p></li>
+          <li><h3>A IA programa comigo</h3><p>Ela escreve o código. Eu testo, peço ajustes e repito até ficar bom.</p></li>
+          <li><h3>O código fica aberto</h3><p>O programa sai de graça e o código vai para o GitHub, para você aprender com ele.</p></li>
+        </ol>
+      </div>
+      <figure class="oficina" id="oficina">
+        <figcaption>Exemplo de pedido</figcaption>
+        <p class="pedido">Quero um programa que descubra o DNS mais rápido e troque com um clique.</p>
+        <span class="feixe" aria-hidden="true"></span>
+        <pre class="codigo" tabindex="0" aria-label="Trecho real do código do Peregrino DNS"><code><span style="--i:0;--r:0"><b>def</b> search_new_dns(known_ips):</span>
+<span style="--i:1;--r:4"><i>"""Testa o catálogo seguro e devolve, do mais rápido para o mais lento,</i></span>
+<span style="--i:2;--r:4"><i>os servidores que respondem certo e ainda não estão na lista."""</i></span>
+<span style="--i:3;--r:4">cands = [c <b>for</b> c <b>in</b> SAFE_CATALOG <b>if</b> c[1] <b>not</b> <b>in</b> known_ips]</span>
+<span style="--i:4;--r:4"><b>with</b> ThreadPoolExecutor(max_workers=8) <b>as</b> ex:</span>
+<span style="--i:5;--r:8">honest = list(ex.map(<b>lambda</b> c: is_honest(c[1]), cands))</span>
+<span style="--i:6;--r:4">cands = [c <b>for</b> c, h <b>in</b> zip(cands, honest) <b>if</b> h]</span></code></pre>
+        <p class="origem">Trecho real do Peregrino DNS. <a href="https://github.com/AlahorDev/Peregrino-DNS/blob/HEAD/src/peregrino_dns.py">Ver o código completo</a></p>
+      </figure>
     </section>
 
     <section class="instalar" id="instalar" aria-labelledby="titulo-instalar">
@@ -106,8 +143,8 @@
   </dialog>
 
   <noscript><p class="estado">Ative o JavaScript para ver a lista de projetos.</p></noscript>
-  <script src="config.js?v=9"></script>
-  <script src="fibra.js?v=9"></script>
-  <script src="script.js?v=9"></script>
+  <script src="config.js?v=13"></script>
+  <script src="fibra.js?v=13"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>
