@@ -195,8 +195,9 @@ function montar(p, posicao) {
     baixar.textContent = "Baixar para Windows";
     baixar.href = `${p.html_url}/releases/latest`;
   }
-  if (p.jogar) acoes.append(botao("Jogar agora", p.jogar, v?.titulo || p.name));
-  else acoes.append(baixar, botao("Ver código", p.html_url, p.name, true));
+  const jogar = p.jogar || v?.jogar;
+  acoes.append(jogar ? botao("Jogar agora", jogar, v?.titulo || p.name) : baixar);
+  if (!p.jogar) acoes.append(botao("Ver código", p.html_url, p.name, true));
   if (/^https?:\/\//i.test(p.homepage || "")) acoes.append(botao("Abrir site", p.homepage, p.name, true));
 
   const cartao = criar("div", "cartao");

@@ -22,7 +22,7 @@ window.SITE = {
   // Categorias da lista. Um projeto novo entra em "Programas" sozinho.
   // Para ele aparecer em "Jogos", ponha o tópico "jogo" no GitHub ou o nome do repositório aqui embaixo.
   categorias: ["Programas", "Jogos"],
-  jogos: ["Treta-de-Palito"],
+  jogos: ["porto-dos-sinos-de-vento", "Treta-de-Palito"],
 
   // Projetos que rodam aqui no site e não têm repositório: "jogar" é a pasta deles.
   locais: [{ name: "Treta-de-Palito", jogar: "treta/" }],
@@ -32,11 +32,13 @@ window.SITE = {
     "Peregrino-DNS": "logos/Peregrino-DNS.png",
     "DigoPLAY": "logos/DigoPLAY.png",
     "LeveRAM": "logos/LeveRAM.png",
+    "porto-dos-sinos-de-vento": "logos/porto-dos-sinos-de-vento.png",
     "Treta-de-Palito": "logos/Treta-de-Palito.png",
   },
 
   // Projetos com vitrine grande. Os outros aparecem na lista simples.
   // cena: "ceu" (falcão voando) "som" (logo com barras de música), "pena" (logo flutuando sobre a memória) ou "foto" (a imagem em "foto")
+  // jogar: pasta do jogo aqui no site, para quem tem repositório (opcional). O "porto/" é uma cópia: ao mudar o jogo no GitHub, copie o index.html de novo.
   // tela: foto da janela do programa, que aparece dentro da cena (opcional)
   vitrine: {
     "Peregrino-DNS": {
@@ -82,6 +84,21 @@ window.SITE = {
       ],
       feitoCom: "C#",
       requisito: "Windows 10 ou 11",
+    },
+    "porto-dos-sinos-de-vento": {
+      titulo: "Porto dos Sinos de Vento",
+      jogar: "porto/",
+      cena: "foto",
+      foto: "imagens/porto-dos-sinos.jpg",
+      resumo: "Um pequeno porto em 3D para passear direto no navegador.",
+      faz: [
+        "Dia e noite, com lampiões que acendem quando escurece",
+        "Moradores com rotina, que abrem portas e entram em casa",
+        "Um bichinho no ombro que aceita carinho",
+        "Vento que balança árvores, bandeirinhas e cabelo",
+      ],
+      feitoCom: "JavaScript",
+      requisito: "Computador ou celular",
     },
     "Treta-de-Palito": {
       titulo: "Treta de Palito",
